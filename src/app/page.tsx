@@ -29,6 +29,7 @@ export default function Home() {
           { href: "/movies/animated", label: "Movies", color: "bg-pink-100 dark:bg-pink-900", icon: "/globe.svg" },
           { href: "/novels", label: "Novels", color: "bg-indigo-100 dark:bg-indigo-900", icon: "/file.svg" },
           { href: "/series/animated", label: "Series", color: "bg-orange-100 dark:bg-orange-900", icon: "/window.svg" },
+          { href: "/songs", label: "Songs", color: "bg-red-100 dark:bg-red-900", icon: "/music.svg" },
         ].map(({ href, label, color, icon }, i) => (
           <Link
             key={i}
