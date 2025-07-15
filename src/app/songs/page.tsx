@@ -1,3 +1,5 @@
+import * as React from "react";
+
 export default function Songs() {
   return (
     <main className="pt-20 min-h-[80vh] flex flex-col items-center bg-gradient-to-b from-white to-gray-100 dark:from-black dark:to-gray-900 p-8">
