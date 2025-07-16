@@ -1,4 +1,27 @@
 import Image from "next/image";
+import React from "react";
+
+export const metadata = {
+  title: "About Us",
+  description: "Learn about our mission, team, and values at Creative Universe.",
+  openGraph: {
+    title: "Creative Universe | About Us",
+    description: "Learn about our mission, team, and values at Creative Universe.",
+    url: "https://yourdomain.com/about",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Creative Universe | About Us",
+    description: "Learn about our mission, team, and values at Creative Universe.",
+  },
+};
+
+const features = [
+  { icon: "/file.svg", title: "Our Mission", desc: "To build a vibrant community where stories come alive, ideas flourish, and everyone finds something to love." },
+  { icon: "/window.svg", title: "Our Team", desc: "A diverse group of creators, developers, and dreamers working together to make magic happen." },
+  { icon: "/globe.svg", title: "Our Values", desc: "Creativity, diversity, and innovation are at the heart of everything we do." },
+];
 
 export default function About() {
   return (
@@ -11,17 +34,22 @@ export default function About() {
         </p>
       </section>
       <section className="w-full max-w-5xl grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
-        {[
-          { icon: "/file.svg", title: "Our Mission", desc: "To build a vibrant community where stories come alive, ideas flourish, and everyone finds something to love." },
-          { icon: "/window.svg", title: "Our Team", desc: "A diverse group of creators, developers, and dreamers working together to make magic happen." },
-          { icon: "/globe.svg", title: "Our Values", desc: "Creativity, diversity, and innovation are at the heart of everything we do." },
-        ].map(({ icon, title, desc }, i) => (
-          <div key={i} className="bg-white dark:bg-gray-800 rounded-lg shadow p-6 flex flex-col items-center hover:scale-105 transition-transform">
-            <Image src={icon} alt={title} width={40} height={40} className="mb-4" />
-            <span className="text-xl font-bold mb-2">{title}</span>
-            <span className="text-gray-600 dark:text-gray-300 text-sm text-center">{desc}</span>
-          </div>
-        ))}
+        {features.length === 0 ? (
+          <div className="col-span-full text-center text-gray-500 dark:text-gray-400">No features to display.</div>
+        ) : (
+          features.map(({ icon, title, desc }, i) => (
+            <div
+              key={i}
+              className="bg-white dark:bg-gray-800 rounded-lg shadow p-6 flex flex-col items-center hover:scale-105 focus-within:scale-105 transition-transform outline-none"
+              tabIndex={0}
+              aria-label={title}
+            >
+              <Image src={icon} alt={title} width={40} height={40} className="mb-4" />
+              <span className="text-xl font-bold mb-2">{title}</span>
+              <span className="text-gray-600 dark:text-gray-300 text-sm text-center">{desc}</span>
+            </div>
+          ))
+        )}
       </section>
     </main>
   );

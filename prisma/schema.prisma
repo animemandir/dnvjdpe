@@ -1,0 +1,189 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  name      String?
+  password  String
+  blogs     Blog[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  wishlists Wishlist[]
+  watchlists Watchlist[]
+}
+
+model Blog {
+  id        Int      @id @default(autoincrement())
+  title     String
+  content   String
+  published Boolean  @default(false)
+  author    User     @relation(fields: [authorId], references: [id])
+  authorId  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Career {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  location    String?
+  postedAt    DateTime @default(now())
+}
+
+model Comic {
+  id          Int      @id @default(autoincrement())
+  title       String
+  author      String
+  description String?
+  genre       String
+  publishedAt DateTime @default(now())
+}
+
+model Game {
+  id          Int      @id @default(autoincrement())
+  title       String
+  genre       String
+  description String?
+  releaseDate DateTime?
+}
+
+model Merch {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  price       Float
+  inStock     Boolean  @default(true)
+}
+
+model Movie {
+  id          Int      @id @default(autoincrement())
+  title       String
+  type        MovieType
+  genre       String
+  description String?
+  releaseDate DateTime?
+}
+
+enum MovieType {
+  ANIMATED
+  LIVE_ACTION
+}
+
+model Novel {
+  id          Int      @id @default(autoincrement())
+  title       String
+  author      String
+  genre       String
+  description String?
+  publishedAt DateTime @default(now())
+}
+
+model Series {
+  id          Int      @id @default(autoincrement())
+  title       String
+  type        SeriesType
+  genre       String
+  description String?
+  releaseDate DateTime?
+}
+
+enum SeriesType {
+  ANIMATED
+  LIVE_ACTION
+}
+
+model Song {
+  id          Int      @id @default(autoincrement())
+  title       String
+  artist      String
+  album       String?
+  genre       String
+  releaseDate DateTime?
+}
+
+model Subscription {
+  id          Int      @id @default(autoincrement())
+  email       String   @unique
+  createdAt   DateTime @default(now())
+}
+
+model ContactMessage {
+  id          Int      @id @default(autoincrement())
+  name        String
+  email       String
+  message     String
+  createdAt   DateTime @default(now())
+}
+
+model Account {
+  id                 Int       @id @default(autoincrement())
+  userId             Int
+  type               String
+  provider           String
+  providerAccountId  String
+  refresh_token      String?   @db.Text
+  access_token       String?   @db.Text
+  expires_at         Int?
+  token_type         String?
+  scope              String?
+  id_token           String?   @db.Text
+  session_state      String?
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           Int      @id @default(autoincrement())
+  sessionToken String   @unique
+  userId       Int
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires   DateTime
+
+  @@unique([identifier, token])
+}
+
+model Wishlist {
+  id         Int      @id @default(autoincrement())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId     Int
+  contentType String
+  contentId   Int
+  contentTitle String
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, contentType, contentId])
+}
+
+model Watchlist {
+  id         Int      @id @default(autoincrement())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId     Int
+  contentType String
+  contentId   Int
+  contentTitle String
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, contentType, contentId])
+}

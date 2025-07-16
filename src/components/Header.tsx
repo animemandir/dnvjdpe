@@ -3,11 +3,20 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useSession, signOut } from "next-auth/react";
 
 export default function Header() {
   const [profileOpen, setProfileOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  const { data: session, status } = useSession();
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [notifications, setNotifications] = useState([
+    { id: 1, message: "Welcome to the platform!", read: false },
+    { id: 2, message: "Your profile was updated.", read: false },
+    { id: 3, message: "Check out the new comics section!", read: false },
+  ]);
+  const notificationsRef = useRef<HTMLDivElement>(null);
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -23,6 +32,21 @@ export default function Header() {
     }
     return () => document.removeEventListener("mousedown", handleClick);
   }, [profileOpen]);
+
+  // Close notifications dropdown on outside click
+  useEffect(() => {
+    function handleClick(e: MouseEvent) {
+      if (notificationsRef.current && !notificationsRef.current.contains(e.target as Node)) {
+        setNotificationsOpen(false);
+      }
+    }
+    if (notificationsOpen) {
+      document.addEventListener("mousedown", handleClick);
+    } else {
+      document.removeEventListener("mousedown", handleClick);
+    }
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, [notificationsOpen]);
 
   return (
     <nav className="w-full flex items-center justify-between px-4 py-4 bg-white/80 dark:bg-black/80 shadow-sm fixed top-0 left-0 z-50 backdrop-blur-md">
@@ -116,6 +140,36 @@ export default function Header() {
           </svg>
         </button>
 
+        {/* Notification Bell */}
+        <div className="relative" ref={notificationsRef}>
+          <button
+            className="p-2 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 transition-colors relative"
+            onClick={() => {
+              setNotificationsOpen((v) => !v);
+              setNotifications((prev) => prev.map(n => ({ ...n, read: true })));
+            }}
+            aria-label="Notifications"
+          >
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+            </svg>
+            {notifications.some(n => !n.read) && (
+              <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+            )}
+          </button>
+          {notificationsOpen && (
+            <div className="absolute right-0 mt-2 w-72 bg-white dark:bg-black border border-gray-200 dark:border-gray-700 rounded shadow-lg z-50 flex flex-col py-2 animate-fade-in">
+              <div className="px-4 py-2 text-sm font-semibold border-b border-gray-100 dark:border-gray-800">Notifications</div>
+              {notifications.length === 0 ? (
+                <div className="px-4 py-4 text-gray-500 text-sm">No notifications.</div>
+              ) : (
+                notifications.map(n => (
+                  <div key={n.id} className={`px-4 py-2 text-sm ${n.read ? "text-gray-500" : "text-black dark:text-white font-bold"}`}>{n.message}</div>
+                ))
+              )}
+            </div>
+          )}
+        </div>
         {/* Profile Icon Dropdown */}
         <div className="relative" ref={profileRef}>
           <button
@@ -139,10 +193,26 @@ export default function Header() {
             </svg>
           </button>
           {profileOpen && (
-            <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-black border border-gray-200 dark:border-gray-700 rounded shadow-lg z-50 flex flex-col py-2 animate-fade-in">
-              <button onClick={() => { setProfileOpen(false); router.push('/login'); }} className="text-left px-4 py-2 hover:bg-black/10 dark:hover:bg-white/10 transition-colors">Login</button>
-              <button onClick={() => { setProfileOpen(false); router.push('/create-account'); }} className="text-left px-4 py-2 hover:bg-black/10 dark:hover:bg-white/10 transition-colors">Create Account</button>
-              <button onClick={() => { setProfileOpen(false); router.push('/subscribe'); }} className="text-left px-4 py-2 hover:bg-black/10 dark:hover:bg-white/10 transition-colors">Subscribe</button>
+            <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-black border border-gray-200 dark:border-gray-700 rounded shadow-lg z-50 flex flex-col py-2 animate-fade-in">
+              {session && session.user ? (
+                <>
+                  <div className="px-4 py-2 text-sm text-gray-700 dark:text-gray-200 border-b border-gray-100 dark:border-gray-800">
+                    {session.user.name || session.user.email}
+                  </div>
+                  <button onClick={() => { setProfileOpen(false); signOut({ callbackUrl: "/" }); }} className="text-left px-4 py-2 hover:bg-black/10 dark:hover:bg-white/10 transition-colors">Sign Out</button>
+                  <button onClick={() => { setProfileOpen(false); router.push('/profile'); }} className="text-left px-4 py-2 hover:bg-black/10 dark:hover:bg-white/10 transition-colors">Profile</button>
+                  <button onClick={() => { setProfileOpen(false); router.push('/subscribe'); }} className="text-left px-4 py-2 hover:bg-black/10 dark:hover:bg-white/10 transition-colors">Subscribe</button>
+                  {session.user.email === "admin@example.com" && (
+                    <button onClick={() => { setProfileOpen(false); router.push('/admin'); }} className="text-left px-4 py-2 hover:bg-black/10 dark:hover:bg-white/10 transition-colors">Admin Dashboard</button>
+                  )}
+                </>
+              ) : (
+                <>
+                  <button onClick={() => { setProfileOpen(false); router.push('/login'); }} className="text-left px-4 py-2 hover:bg-black/10 dark:hover:bg-white/10 transition-colors">Login</button>
+                  <button onClick={() => { setProfileOpen(false); router.push('/signup'); }} className="text-left px-4 py-2 hover:bg-black/10 dark:hover:bg-white/10 transition-colors">Create Account</button>
+                  <button onClick={() => { setProfileOpen(false); router.push('/subscribe'); }} className="text-left px-4 py-2 hover:bg-black/10 dark:hover:bg-white/10 transition-colors">Subscribe</button>
+                </>
+              )}
             </div>
           )}
         </div>
