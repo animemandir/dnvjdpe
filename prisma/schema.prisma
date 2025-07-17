@@ -6,7 +6,6 @@
 
 generator client {
   provider = "prisma-client-js"
-  output   = "../src/generated/prisma"
 }
 
 datasource db {
@@ -24,6 +23,8 @@ model User {
   updatedAt DateTime @updatedAt
   wishlists Wishlist[]
   watchlists Watchlist[]
+  accounts  Account[]
+  sessions  Session[]
 }
 
 model Blog {
